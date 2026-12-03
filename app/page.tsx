@@ -3,6 +3,7 @@
 // src/app/page.tsx
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
+import Script from 'next/script';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import { Mail, Phone, MapPin, Briefcase, GraduationCap, FileCheck, Code2, ExternalLink, ChevronRight, CircuitBoard, Sparkles, Trophy, Shield, Globe, Bug, Laptop, Database } from 'lucide-react';
@@ -31,12 +32,28 @@ const skills = {
   "Tools & OS": ["GitHub", "Linux", "Power BI", "VS Code"],
 };
 
-// 3. Certifications Data (Future-Proof Logic)
+// 3. Certifications Data (Future-Proof Logic with Credly Badge & Details)
 const certificationsData = [
+  {
+    title: "Cisco Certified Network Associate (CCNA 200-301)",
+    issuer: "Cisco",
+    tag: "Global Certified",
+    isGlobal: true,
+    credlyBadgeId: "2a9c3465-8a9b-47c8-805f-79288830bcc2",
+    ciscoId: "CSCO15352158",
+    issueDate: "Dec 2, 2026",
+    expiryDate: "Dec 2, 2029",
+    description: "Globally recognized certification validating expertise in network fundamentals, IP connectivity, IP services, security fundamentals, and automation.",
+    links: [
+      { label: "Verify on Credly", url: "https://www.credly.com/badges/2a9c3465-8a9b-47c8-805f-79288830bcc2/public_url" },
+      { label: "View Certificate", url: "/ccna-global-cert.pdf" }
+    ]
+  },
   {
     title: "CCNA (Cisco Certified Network Associate)",
     issuer: "NetTech India",
-    grade: "Grade 'A'",
+    tag: "Grade 'A'",
+    isGlobal: false,
     description: "Completed the CCNA course with an 'A' grade, gaining hands-on expertise in network fundamentals, routing, switching, IP connectivity, and network security.",
     links: [
       { label: "CCNA Certificate", url: "/CCNA Certificate Pranay Kalekar.png" }
@@ -45,7 +62,8 @@ const certificationsData = [
   {
     title: "Core & Advance Java",
     issuer: "Asset Computer Education",
-    grade: "Grade 'A'",
+    tag: "Grade 'A'",
+    isGlobal: false,
     description: "Secured an 'A' Grade in both Core and Advance Java. Built a strong foundation in Object-Oriented Programming (OOPs), Data Structures, Exception Handling, Polymorphism, and core programming constructs.",
     links: [
       { label: "Core Java Certificate", url: "/core-java.jpg" },
@@ -108,6 +126,9 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#06080d] text-slate-300 font-sans selection:bg-indigo-500/30 selection:text-indigo-200 overflow-hidden">
       
+      {/* Credly Embed Script */}
+      <Script src="https://cdn.credly.com/assets/utilities/embed.js" strategy="lazyOnload" />
+
       {/* --- FLOATING NAVBAR (Modern Asymmetric Pill on Mobile, Pill Center on Desktop) --- */}
       <nav className="fixed top-0 md:top-6 w-full z-[100] px-6 md:px-12 flex items-center justify-between md:justify-start h-20 md:h-auto bg-[#06080d]/90 md:bg-transparent backdrop-blur-md md:backdrop-blur-none border-b border-white/10 md:border-none transition-all">
         
@@ -459,28 +480,83 @@ export default function Home() {
                <h2 className="text-2xl font-bold text-white">Certifications</h2>
             </div>
             
-            {/* DYNAMIC CERTIFICATIONS MAP (Future-Proof with Internal Scroll) */}
+            {/* DYNAMIC CERTIFICATIONS MAP (Future-Proof with Internal Scroll & Credly Badge) */}
             <div className="flex flex-col flex-grow overflow-y-auto max-h-[420px] pr-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-indigo-500/30 hover:[&::-webkit-scrollbar-thumb]:bg-indigo-500/50 [&::-webkit-scrollbar-thumb]:rounded-full transition-all">
               {certificationsData.map((cert, index) => (
-                <React.Fragment key={index}>
-                  <h3 className="text-xl font-bold text-white mb-2">{cert.title}</h3>
-                  <div className="flex items-center gap-3 mb-6">
-                    <p className="text-indigo-400 font-semibold">{cert.issuer}</p>
-                    <span className="bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 text-xs px-3 py-1 rounded-full font-bold">{cert.grade}</span>
+                <div
+                  key={index}
+                  className={`${index !== certificationsData.length - 1 ? 'pb-8 mb-8 border-b border-white/10' : ''}`}
+                >
+                  <div className="flex flex-col sm:flex-row items-start gap-5 mb-4">
+                    {/* Credly Live Embedded Badge */}
+                    {cert.credlyBadgeId && (
+                      <div className="shrink-0 bg-white rounded-2xl p-2 shadow-lg shadow-black/40 overflow-hidden">
+                        <div
+                          data-iframe-width="150"
+                          data-iframe-height="270"
+                          data-share-badge-id={cert.credlyBadgeId}
+                          data-share-badge-host="https://www.credly.com"
+                        ></div>
+                      </div>
+                    )}
+
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold text-white mb-1.5 leading-snug">{cert.title}</h3>
+                      <div className="flex flex-wrap items-center gap-2.5 mb-3">
+                        <p className="text-indigo-400 font-semibold text-sm">{cert.issuer}</p>
+                        <span
+                          className={`text-xs px-3 py-0.5 rounded-full font-bold border ${
+                            cert.isGlobal
+                              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                              : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400'
+                          }`}
+                        >
+                          {cert.tag}
+                        </span>
+                      </div>
+
+                      {/* Cisco ID & Validity Dates */}
+                      {cert.ciscoId && (
+                        <div className="bg-zinc-950/70 border border-white/10 rounded-xl p-3 mb-4 text-xs space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-slate-400">Cisco ID:</span>
+                            <span className="text-white font-mono font-semibold">{cert.ciscoId}</span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-slate-400">Issued:</span>
+                            <span className="text-slate-200">{cert.issueDate}</span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-slate-400">Expires:</span>
+                            <span className="text-emerald-400 font-medium">{cert.expiryDate}</span>
+                          </div>
+                        </div>
+                      )}
+
+                      <p className="text-slate-400 text-sm leading-relaxed font-light mb-5">
+                        {cert.description}
+                      </p>
+
+                      <div className="flex flex-wrap gap-3">
+                        {cert.links.map((link, i) => (
+                          <a
+                            key={i}
+                            href={link.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={`inline-flex items-center gap-2 text-xs font-bold transition-colors px-5 py-2.5 rounded-full border ${
+                              cert.isGlobal && i === 0
+                                ? 'bg-indigo-500 hover:bg-indigo-400 text-white border-indigo-400'
+                                : 'text-slate-300 bg-zinc-800 hover:bg-zinc-700 border-zinc-700'
+                            }`}
+                          >
+                            <FileCheck size={14} /> {link.label}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                  
-                  <p className="text-slate-400 text-sm leading-relaxed font-light flex-grow mb-8">
-                    {cert.description}
-                  </p>
-                  
-                  <div className={`flex flex-wrap gap-3 mt-auto ${index !== certificationsData.length - 1 ? 'mb-10' : ''}`}>
-                    {cert.links.map((link, i) => (
-                      <a key={i} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs font-bold text-slate-300 bg-zinc-800 hover:bg-zinc-700 transition-colors px-5 py-2.5 rounded-full border border-zinc-700">
-                        <FileCheck size={14} /> {link.label}
-                      </a>
-                    ))}
-                  </div>
-                </React.Fragment>
+                </div>
               ))}
             </div>
           </div>
